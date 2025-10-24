@@ -1,0 +1,25 @@
+{
+  "name": "0x-protocol-deployment",
+  "version": "1.0.0",
+  "description": "Deployment scripts for 0x Protocol contracts",
+  "main": "index.js",
+  "scripts": {
+    "deploy": "hardhat run scripts/deploy.js",
+    "deploy:full": "hardhat run scripts/deploy-full.js",
+    "deploy:optimized": "hardhat run scripts/deploy-optimized.js",
+    "verify": "hardhat run scripts/verify-blockscout.js",
+    "verify:manual": "hardhat verify",
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "clean": "hardhat clean"
+  },
+  "dependencies": {
+    "@nomiclabs/hardhat-ethers": "^2.2.3",
+    "@nomiclabs/hardhat-etherscan": "^3.1.6",
+    "ethers": "^5.7.2",
+    "hardhat": "^2.17.1"
+  },
+  "devDependencies": {
+    "@nomiclabs/hardhat-truffle5": "^2.0.6"
+  }
+}
