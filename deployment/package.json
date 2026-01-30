@@ -6,20 +6,27 @@
   "scripts": {
     "deploy": "hardhat run scripts/deploy.js",
     "deploy:full": "hardhat run scripts/deploy-full.js",
-    "deploy:optimized": "hardhat run scripts/deploy-optimized.js",
-    "verify": "hardhat run scripts/verify-blockscout.js",
+    "deploy:optimized": "hardhat run scripts/deploy-optimized.js --network plume --no-compile",
+    "deploy:optimized:arc": "hardhat run scripts/deploy-optimized.js --network arc --no-compile",
+    "deploy:optimized:testnet": "hardhat run scripts/deploy-optimized.js --network plumetestnet --no-compile",
+    "verify": "hardhat run scripts/verify-blockscout.js --network plume --no-compile",
     "verify:manual": "hardhat verify",
     "compile": "hardhat compile",
     "test": "hardhat test",
-    "clean": "hardhat clean"
+    "clean": "hardhat clean",
+    "json-gen": "sol-compiler --json"
   },
   "dependencies": {
+    "@0x/contracts-erc20": "^3.3.56",
+    "@0x/contracts-utils": "^4.8.52",
     "@nomiclabs/hardhat-ethers": "^2.2.3",
     "@nomiclabs/hardhat-etherscan": "^3.1.6",
+    "dotenv": "^17.2.3",
     "ethers": "^5.7.2",
     "hardhat": "^2.17.1"
   },
   "devDependencies": {
+    "@nomicfoundation/hardhat-verify": "^3.0.4",
     "@nomiclabs/hardhat-truffle5": "^2.0.6"
   }
 }

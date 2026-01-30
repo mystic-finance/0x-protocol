@@ -40,18 +40,19 @@ async function main() {
     
     const fullMigration = await deployContract(FullMigrationFactory, [deployer.address]);
     console.log("FullMigration deployed to:", fullMigration.address);
+    console.log("FullMigration bootstrapper:", await fullMigration.getBootstrapper());
     deploymentResults.contracts.FullMigration = fullMigration.address;
     deploymentResults.gasUsed.FullMigration = (await fullMigration.deployTransaction.wait()).gasUsed.toString();
     deploymentResults.txHashes.FullMigration = fullMigration.deployTransaction.hash;
 
     // 2. Deploy ZeroExOptimized contract
     console.log("\n=== 2. DEPLOYING ZEROEXOPTIMIZED ===");
-    const ZeroExOptimizedFactory = await getContractFactory(ethers, "ZeroExOptimized");
+    const ZeroExOptimizedFactory = await getContractFactory(ethers, "ZeroEx");
     if (!ZeroExOptimizedFactory) {
       throw new Error("Failed to get ZeroExOptimized factory");
     }
     
-    const zeroExOptimized = await deployContract(ZeroExOptimizedFactory, [fullMigration.address]);
+    const zeroExOptimized = await deployContract(ZeroExOptimizedFactory, [await fullMigration.getBootstrapper()]);
     console.log("ZeroExOptimized deployed to:", zeroExOptimized.address);
     deploymentResults.contracts.ZeroExOptimized = zeroExOptimized.address;
     deploymentResults.gasUsed.ZeroExOptimized = (await zeroExOptimized.deployTransaction.wait()).gasUsed.toString();
@@ -107,7 +108,7 @@ async function main() {
       }
     ]
 
-    for (const {contractName, constructorArgs} of featureContracts) {
+    for (const {contractName, constructorArgs} of featureDeploymentData) {
       try {
         console.log(`Deploying ${contractName}...`);
         const ContractFactory = await getContractFactory(ethers, contractName);
@@ -168,19 +169,18 @@ async function main() {
     };
 
     // Execute the migration
-    console.log("Executing migrateZeroEx...");
+    console.log("Executing migrateZeroEx...", features);
     const migrationTx = await fullMigration.migrateZeroEx(
       deployer.address, // owner
       zeroExOptimized.address, // zeroEx
-      {
-        registry: features.registry,
-        ownable: features.ownable,
-        transformERC20: features.transformerc20,
-        metaTransactions: features.metatransactions,
-        nativeOrders: features.nativeorders,
-        otcOrders: features.otcorders
-      }, // features
-      migrateOpts // migrateOpts
+      [ features.simplefunctionregistry,
+        features.ownable,
+        features.transformerc20,
+        features.metatransactions,
+        features.nativeorders,
+        features.otcorders
+      ], // features
+      [deployer.address] // migrateOpts
     );
     
     const migrationReceipt = await waitForConfirmation(migrationTx);
@@ -208,7 +208,6 @@ async function main() {
     console.log("FullMigration:", deploymentResults.contracts.FullMigration);
     console.log("ZeroExOptimized:", deploymentResults.contracts.ZeroExOptimized);
     console.log("Features deployed:", Object.keys(features).length);
-    console.log("Additional contracts deployed:", Object.keys(additionalDeployments).length);
     
     // Calculate total gas used
     const totalGasUsed = Object.values(deploymentResults.gasUsed)

@@ -116,7 +116,11 @@ async function waitForConfirmation(tx, confirmations = 1) {
  */
 async function getContractFactory(ethers, contractName) {
   try {
-    return await ethers.getContractFactory(contractName);
+    const [deployer] = await ethers.getSigners();
+    const artifact = JSON.parse(
+      fs.readFileSync(path.resolve(__dirname, `../dist/artifacts/${contractName}.json`))
+    );
+    return new ethers.ContractFactory(artifact.compilerOutput.abi, artifact.compilerOutput.evm.bytecode.object, deployer);
   } catch (error) {
     console.warn(`Failed to get contract factory for ${contractName}:`, error.message);
     return null;
